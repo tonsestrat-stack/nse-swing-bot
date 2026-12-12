@@ -1,4 +1,24 @@
-const API_BASE = '/api'
+const CLOUD_RUN_API_BASE = 'https://nse-swing-pulse-973025875520.asia-south1.run.app/api'
+
+function resolveApiBase() {
+  if (import.meta.env.VITE_API_BASE) {
+    return import.meta.env.VITE_API_BASE.replace(/\/$/, '')
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const isSameOriginHost =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'nse-swing-pulse-973025875520.asia-south1.run.app'
+    if (isSameOriginHost) {
+      return '/api'
+    }
+    return CLOUD_RUN_API_BASE
+  }
+  return '/api'
+}
+
+const API_BASE = resolveApiBase()
 
 async function request(path) {
   const res = await fetch(`${API_BASE}${path}`)
