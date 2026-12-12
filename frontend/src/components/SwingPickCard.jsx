@@ -297,7 +297,7 @@ export default function SwingPickCard({ pick, onSelectSymbol }) {
               Key Catalysts & Verification
             </span>
             <span className="text-[10px] font-medium text-slate-500 truncate max-w-[180px]" title={verification.verification_engine}>
-              {verification.verification_engine.includes('Gemini') ? 'Gemini Verified' : 'Quant Verified'}
+              {verification.verification_engine.startsWith('Gemini') ? 'Gemini Verified' : 'Quant Verified'}
             </span>
           </div>
           <p className="text-xs leading-relaxed text-slate-600">

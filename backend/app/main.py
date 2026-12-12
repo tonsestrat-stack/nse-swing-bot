@@ -13,14 +13,19 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import NSE_SWING_UNIVERSE, settings
 from app.models import (
+    ExpertRadarResponse,
+    GlobalMacroOutlook,
     HealthResponse,
+    IpoCornerResponse,
     NiftyMarketRegime,
     StockAnalysisResponse,
     SwingPick,
     SwingPicksResponse,
     UniverseSymbol,
 )
+from app.services.expert_radar import fetch_global_macro_outlook, get_expert_radar_picks
 from app.services.gemini_agent import is_gemini_configured, verify_with_gemini
+from app.services.ipo_service import get_ipo_corner
 from app.services.market_data import (
     fetch_basic_financials,
     fetch_stock_technicals,
@@ -210,6 +215,36 @@ async def analyze_stock(
         history=history,
         analyzed_at=datetime.now(timezone.utc).isoformat(),
     )
+
+
+@app.get("/api/global-outlook", response_model=GlobalMacroOutlook)
+async def global_outlook(refresh: bool = Query(default=False)) -> GlobalMacroOutlook:
+    try:
+        return await asyncio.to_thread(fetch_global_macro_outlook, refresh)
+    except Exception as exc:
+        logger.exception("Failed to fetch global macro outlook")
+        raise HTTPException(status_code=503, detail=f"Failed to fetch global macro outlook: {exc}") from exc
+
+
+@app.get("/api/expert-radar", response_model=ExpertRadarResponse)
+async def expert_radar(
+    limit: int = Query(default=6, ge=1, le=10),
+    refresh: bool = Query(default=False),
+) -> ExpertRadarResponse:
+    try:
+        return await get_expert_radar_picks(limit=limit, force_refresh=refresh)
+    except Exception as exc:
+        logger.exception("Failed to generate Expert & News Radar picks")
+        raise HTTPException(status_code=503, detail=f"Expert Radar scan failed: {exc}") from exc
+
+
+@app.get("/api/ipo-corner", response_model=IpoCornerResponse)
+async def ipo_corner(refresh: bool = Query(default=False)) -> IpoCornerResponse:
+    try:
+        return await get_ipo_corner(force_refresh=refresh)
+    except Exception as exc:
+        logger.exception("Failed to load IPO Corner")
+        raise HTTPException(status_code=503, detail=f"IPO Corner failed: {exc}") from exc
 
 
 # Serve built React frontend in production (single-container deployment for Cloud Run / Render)

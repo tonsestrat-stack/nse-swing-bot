@@ -152,3 +152,75 @@ class HealthResponse(BaseModel):
     gemini_model: str
     universe_size: int
     timestamp: str
+
+
+class GlobalCue(BaseModel):
+    symbol: str
+    name: str
+    region: str
+    last_price: float
+    change_pct: float
+    unit: str = "pts"
+    signal: Literal["POSITIVE", "NEUTRAL", "NEGATIVE"] = "NEUTRAL"
+
+
+class GlobalMacroOutlook(BaseModel):
+    stance: Literal["RISK_ON", "MIXED", "RISK_OFF"]
+    summary: str
+    cues: list[GlobalCue] = Field(default_factory=list)
+    updated_at: str
+
+
+class ExpertRadarPick(BaseModel):
+    symbol: str
+    ticker: str
+    company_name: str
+    sector: str
+    discovery_source: str
+    discovery_reason: str
+    broker_mentions: list[str] = Field(default_factory=list)
+    fundamental_rating: Literal["STRONG", "MODERATE", "CAUTIOUS"]
+    fundamental_summary: str
+    global_macro_fit: str
+    financials: BasicFinancials
+    technicals: TechnicalIndicators
+    verification: VerificationResult
+    news: list[NewsItem] = Field(default_factory=list)
+    sparkline: list[PricePoint] = Field(default_factory=list)
+    updated_at: str
+
+
+class ExpertRadarResponse(BaseModel):
+    market_regime: NiftyMarketRegime
+    global_outlook: GlobalMacroOutlook
+    picks: list[ExpertRadarPick]
+    headlines_scanned: int
+    candidates_discovered: int
+    gemini_enabled: bool
+    generated_at: str
+
+
+class IpoEntry(BaseModel):
+    company_name: str
+    segment: Literal["MAINBOARD", "SME"] = "MAINBOARD"
+    status: Literal["OPEN", "UPCOMING", "LISTED_RECENTLY", "WATCHLIST"] = "UPCOMING"
+    price_band: Optional[str] = None
+    issue_size: Optional[str] = None
+    subscription_or_gmp_buzz: Optional[str] = None
+    listing_outlook: Literal["POSITIVE", "NEUTRAL", "CAUTIOUS"] = "NEUTRAL"
+    summary: str
+    key_positives: list[str] = Field(default_factory=list)
+    key_risks: list[str] = Field(default_factory=list)
+    source: str
+    url: str
+    published_at: str
+
+
+class IpoCornerResponse(BaseModel):
+    market_regime: NiftyMarketRegime
+    global_outlook: GlobalMacroOutlook
+    ipo_environment_note: str
+    featured_ipos: list[IpoEntry] = Field(default_factory=list)
+    ipo_news_feed: list[NewsItem] = Field(default_factory=list)
+    gemini_enabled: bool
+    generated_at: str
