@@ -39,8 +39,12 @@ export const api = {
   getHealth: () => request('/health'),
   getUniverse: () => request('/universe'),
   getMarketRegime: (refresh = false) => request(`/market-regime?refresh=${refresh}`),
+  getGlobalOutlook: (refresh = false) => request(`/global-outlook?refresh=${refresh}`),
   getTopSwingPicks: (limit = 6, refresh = false) =>
     request(`/picks?limit=${limit}&refresh=${refresh}`),
+  getExpertRadar: (limit = 6, refresh = false) =>
+    request(`/expert-radar?limit=${limit}&refresh=${refresh}`),
+  getIpoCorner: (refresh = false) => request(`/ipo-corner?refresh=${refresh}`),
   analyzeStock: (symbol, refresh = false) =>
     request(`/analyze/${encodeURIComponent(symbol.trim())}?refresh=${refresh}`),
 }
