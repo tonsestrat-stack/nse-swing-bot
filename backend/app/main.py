@@ -41,6 +41,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
+    allow_origin_regex=r"^https://([a-zA-Z0-9-]+\.)*(ai\.studio|aistudio\.google\.com|run\.app|scf\.usercontent\.goog|googleusercontent\.com)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
